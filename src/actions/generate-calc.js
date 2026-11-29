@@ -2,7 +2,7 @@
 
 export async function growthcalc(data) {
   const res = await fetch(
-    'https://diverse-mediumaquamarine-dogfish-20.hostingersite.com/webhook-test/growth-calculator',
+    'https://diverse-mediumaquamarine-dogfish-20.hostingersite.com/webhook/growth-calculator',
     {
       method: 'POST',
       headers: {
@@ -12,5 +12,5 @@ export async function growthcalc(data) {
     }
   ).catch((err) => console.error('n8n Error:', err));
 
-  return await res.json();
+  return { ok: res.ok, status: res.status, body: await res.json() };
 }

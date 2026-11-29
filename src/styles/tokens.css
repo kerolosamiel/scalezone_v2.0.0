@@ -75,7 +75,7 @@
   --buttons-hover: linear-gradient(to left, #ff1301, #ff600b);
   --card-gradient: linear-gradient(to right, #000000, #340808e3);
   --card-gradient-reverse: linear-gradient(to left, #000000, #340808e3);
-  --growth-gradient: linear-gradient(to right, #1a0404 55%, #801414);
+  --growth-gradient: linear-gradient(to right, #0d0c0c, #801414 160%);
   --primary-hover: #e01000;
   --radius: 0;
 }
