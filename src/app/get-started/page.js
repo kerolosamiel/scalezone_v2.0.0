@@ -5,6 +5,8 @@ import StatesSection from '@/components/sections/States/StatesSection';
 import { getGrowthPage } from '@/lib/wordpress/data-fetching/queries';
 import { notFound } from 'next/navigation';
 import WhyGrowthSection from '../../components/growth-calculator/WhyGrowthSection';
+import GrowthHero from '@/components/growth-calculator/GrowthHero';
+import { getZonePage } from '@/lib/wordpress/data-fetching/queries';
 
 export async function generateMetadata() {
   const growthData = await getGrowthPage();
@@ -34,11 +36,13 @@ export async function generateMetadata() {
 
 export default async function page() {
   const growthData = await getGrowthPage();
+  const zones = await getZonePage();
 
   if (!growthData) notFound();
 
   return (
-    <main className="mt-100">
+    <main>
+      <GrowthHero zones={zones} />
       <WhyGrowthSection whyGrowth={growthData.whyGrowth} />
       <StatesSection states={growthData.trust} />
       <TestimonialsSection testimonials={growthData.testimonials} />

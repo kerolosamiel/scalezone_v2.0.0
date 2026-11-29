@@ -6,6 +6,7 @@ export default function EmptyState({
   description = 'There are no items available right now. Please check back later.',
   icon: Icon = SearchX,
   className = '',
+  children,
 }) {
   return (
     <div
@@ -19,6 +20,7 @@ export default function EmptyState({
       </div>
       <h3 className="text-[3rem] tracking-[6%] font-semibold text-primary mb-[1.2rem]">{title}</h3>
       <p className="mt-1 text-[1.8rem] text-muted-foreground max-w-3xl">{description}</p>
+      {children}
     </div>
   );
 }
