@@ -367,3 +367,36 @@ export function layoutZonesTransform(zones) {
 
   return zonesData;
 }
+
+export function blogCardTransform(blogObj, imageMap) {
+  if (!blogObj) return null;
+
+  const sections = blogObj.acf_all_fields?.blog_sections;
+  if (!sections) return null;
+
+  const blog = {
+    image: imageTransform(sections.stats_section?.blog_image),
+    title: sections.hero_section?.title,
+    description: sections.stats_section?.description,
+    date: blogObj.publish_date,
+    slug: blogObj.slug,
+    button: 'Read More',
+  };
+
+  return blog;
+}
+
+export function relatedBlogTransform(blogItem, imagesMap) {
+  if (!blogItem) return null;
+
+  const blogData = blogItem.acf?.blog_sections;
+  if (!blogData) return null;
+
+  const blog = {
+    date: blogItem.date,
+    image: mediaImageTransform(imagesMap?.get(blogData.stats_section?.blog_image)),
+    title: blogData.hero_section?.title,
+  };
+
+  return blog;
+}

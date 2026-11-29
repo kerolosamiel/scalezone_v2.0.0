@@ -3,10 +3,12 @@ import { endpoints } from '../endpoints/endpoints';
 import {
   aboutPageTransform,
   appointmentTransform,
+  blogPageTransform,
   contactTransform,
   growthTransform,
   homePageTransform,
   layoutTransform,
+  legalPagesTransform,
   resourcesPageTransfrom,
   servicePageTransform,
   zonesTransform,
@@ -443,25 +445,22 @@ export async function getResourcePage() {
       getCPTById(podcastFeaturedId, endpoints.podcastById(podcastFeaturedId)),
     ]);
 
-  const allMedia = [
-    ...rawBlogs,
-    ...rawVideos,
-    ...rawPodcasts,
-    rawBlogFeatured,
-    rawVideoFeatured,
-    rawPodcastFeatured,
-  ];
+  const allMedia = [...rawVideos, ...rawPodcasts, rawVideoFeatured, rawPodcastFeatured];
 
   // Convert each testimonial's client image ID into a media lookup payload.
   const imageObjects = allMedia
     .map((m) => m?.acf?.image || m?.acf_all_fields?.image)
-    .map((id) => ({ ID: id }));
+    .map((id) => ({ ID: id }))
+    .flat(Boolean);
+
+  const featuredBlog = Array.isArray(rawBlogFeatured) ? rawBlogFeatured : [];
+  const allBlogs = [...rawBlogs, ...featuredBlog];
 
   // Fetch all testimonial images and zone service entries needed by the page transformer.
   const rawImages = await getMultipleCPTs(imageObjects, endpoints.mediaById);
 
   // Build a lookup map keyed by media ID for quick image access during transformation.
-  const imagesMap = new Map(rawImages.map((img) => [img.id, img]));
+  const imagesMap = new Map(rawImages?.map((img) => [img.id, img]));
 
   const result = resourcesPageTransfrom(
     data,
@@ -535,6 +534,38 @@ export async function getGrowthPage() {
   return result;
 }
 
+export async function getBlogPage(slug) {
+  const data = await wpFetch(endpoints.blogBySlug(slug), {
+    next: { tags: ['wordpress-data'] },
+  });
+
+  if (!data) return null;
+
+  const pageData = Array.isArray(data) ? data[0] : data;
+
+  const pageSections = pageData.acf_all_fields?.blog_sections;
+  if (!pageSections) return null;
+
+  const relatedBlogs = pageSections.related_section?.blogs;
+
+  const blogsObjects = relatedBlogs.filter(Boolean).map((b) => ({ ID: b.ID }));
+
+  const rawBlogs = await getMultipleCPTs(blogsObjects, endpoints.blogById);
+
+  const relatedImages = rawBlogs
+    ?.map((b) => b.acf?.blog_sections?.states_section?.blog_image)
+    ?.filter(Boolean)
+    ?.map((id) => ({ ID: id }));
+
+  const rawRelated = await getMultipleCPTs(relatedImages, endpoints.mediaById);
+
+  const imagesMap = new Map(rawRelated?.map((b) => [b.id, b]));
+
+  const result = blogPageTransform(pageData, rawBlogs, imagesMap);
+
+  return result;
+}
+
 function mediaIds(items) {
   if (!items) return null;
   const ids = items
@@ -549,4 +580,18 @@ function mediaId(item) {
   if (!item) return null;
 
   return item.ID;
+}
+
+export async function getLagalPages(slug) {
+  const data = await wpFetch(endpoints.pageBySlug(slug), {
+    next: { tags: ['wordpress-data'] },
+  });
+
+  if (!data) return null;
+
+  const pageData = Array.isArray(data) ? data[0] : data;
+  if (!pageData) return null;
+
+  const result = legalPagesTransform(pageData);
+  return result;
 }
