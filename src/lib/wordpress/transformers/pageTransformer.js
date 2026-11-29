@@ -8,8 +8,10 @@ import {
   mediaImageTransform,
   mediaTransform,
   metaTransform,
+  projectTransform,
   relatedBlogTransform,
   serviceCardTransform,
+  storyTransform,
   teamMemberTransform,
   testimonialTransform,
   trustStatsTransform,
@@ -352,7 +354,7 @@ export function appointmentTransform(rowData, faqsMap) {
   return appointment;
 }
 
-export function servicePageTransform(rowData, rawFaqs, rawServices) {
+export function servicePageTransform(rowData, rawFaqs, rawServices, rawProjects = []) {
   if (!rowData) return null;
 
   const base = basePageTransform(rowData);
@@ -368,6 +370,7 @@ export function servicePageTransform(rowData, rawFaqs, rawServices) {
 
   const service = {
     ...base,
+    any: page,
     hero: page.hero_section,
     impact: {
       firstPart: page.impact_section.first_part || '',
@@ -375,6 +378,16 @@ export function servicePageTransform(rowData, rawFaqs, rawServices) {
       secondPart: page.impact_section.second_part || '',
       thirdPart: page.impact_section.third_part || '',
     },
+    isIncluded: page.is_inluded,
+    included: page.included_section,
+    isGallery: page.is_gallery,
+    gallery: {
+      title: page.gallery_section.title || '',
+      subtitle: page.gallery_section.subtitle || '',
+      projects: rawProjects.length > 0 ? rawProjects.map((p) => projectTransform(p)) : null,
+    },
+    isPricing: page.is_pricing,
+    pricing: page.pricing_section,
     process: {
       title: page.process_section?.title || '',
       subtitle: page.process_section?.subtitle || '',
@@ -610,4 +623,44 @@ export function legalPagesTransform(rawdata) {
   };
 
   return legal;
+}
+
+export function caseStudyPageTransform(rawData, faqs, storiesMap, usedServicesMap) {
+  if (!rawData) return null;
+
+  const base = basePageTransform(rawData);
+  if (!base) return null;
+
+  const pageData = base.acf?.case_section;
+  if (!pageData) return null;
+
+  delete base.acf;
+  const caseStudies = {
+    ...base,
+    hero: pageData.hero_section,
+    stories: {
+      title: pageData.stories_section?.title,
+      subtitle: pageData.stories_section?.subtitle,
+      featured: storyTransform(
+        storiesMap.get(pageData.stories_section?.featured[0].ID),
+        usedServicesMap
+      ),
+      stories: pageData.stories_section?.stories?.map((s) =>
+        storyTransform(storiesMap.get(s.ID), usedServicesMap)
+      ),
+    },
+    cta: {
+      title: pageData.cta_section?.cta_title || '',
+      description: pageData.cta_section?.cta_description || '',
+      cardTitle: pageData.cta_section?.cta_second_title || '',
+      button: pageData.cta_section?.cta_button.button_text || '',
+    },
+    faqs: {
+      title: pageData.faqs_section?.title || '',
+      subtitle: pageData.faqs_section?.subtitle || '',
+      questions: faqs?.map((f) => faqTransform(f)) || [],
+    },
+  };
+
+  return caseStudies;
 }

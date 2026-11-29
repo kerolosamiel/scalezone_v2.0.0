@@ -4,6 +4,7 @@ import {
   aboutPageTransform,
   appointmentTransform,
   blogPageTransform,
+  caseStudyPageTransform,
   contactTransform,
   growthTransform,
   homePageTransform,
@@ -401,6 +402,21 @@ export async function getServicePage(slug) {
     .flat(Infinity)
     .filter(Boolean);
 
+  let allProjectsIds;
+  let projectsObjects;
+  let rawProjects = [];
+
+  if (sections.is_gallery) {
+    allProjectsIds = (sections.gallery_section.gallery || [])
+      ?.map((g) => g.ID)
+      ?.flat(Infinity)
+      ?.filter(Boolean);
+
+    projectsObjects = allProjectsIds?.map((id) => ({ ID: id }));
+
+    rawProjects = await getMultipleCPTs(projectsObjects, endpoints.projectById);
+  }
+
   const faqsObjects = allFaqsIds.map((id) => ({ ID: id }));
   const servicesObjects = allServicesIds.map((id) => ({ ID: id }));
 
@@ -409,7 +425,7 @@ export async function getServicePage(slug) {
     getMultipleCPTs(servicesObjects, endpoints.serviceById),
   ]);
 
-  const result = servicePageTransform(pageData, rawFaqs, rawServices);
+  const result = servicePageTransform(pageData, rawFaqs, rawServices, rawProjects);
 
   return result;
 }
@@ -542,6 +558,7 @@ export async function getBlogPage(slug) {
   if (!data) return null;
 
   const pageData = Array.isArray(data) ? data[0] : data;
+  if (!pageData) return null;
 
   const pageSections = pageData.acf_all_fields?.blog_sections;
   if (!pageSections) return null;
@@ -593,5 +610,58 @@ export async function getLagalPages(slug) {
   if (!pageData) return null;
 
   const result = legalPagesTransform(pageData);
+  return result;
+}
+
+export async function getCaseStudies() {
+  const data = await wpFetch(endpoints.pageBySlug('case-studies'), {
+    next: { tags: ['wordpress-data'] },
+  });
+
+  if (!data) return null;
+
+  const pageData = Array.isArray(data) ? data[0] : data;
+
+  if (!pageData) return null;
+
+  const questions = pageData.acf_all_fields?.case_section?.faqs_section?.questions || [];
+  const stories = pageData.acf_all_fields?.case_section?.stories_section?.stories;
+
+  stories.push(pageData.acf_all_fields?.case_section?.stories_section?.featured[0]);
+
+  const allStoriesIds = stories
+    .map((s) => s.ID)
+    .flat(Infinity)
+    .filter(Boolean);
+
+  const allFaqsIds = questions
+    .map((faq) => faq.ID)
+    .flat(Infinity)
+    .filter(Boolean);
+
+  const faqsObjects = allFaqsIds.map((id) => ({ ID: id }));
+  const storiesObjects = allStoriesIds.map((id) => ({ ID: id }));
+
+  const [rawFaqs, rawStories] = await Promise.all([
+    getMultipleCPTs(faqsObjects, endpoints.faqById),
+    getMultipleCPTs(storiesObjects, endpoints.caseStudyById),
+  ]);
+
+  const usedServices = rawStories?.map((s) => s.acf_all_fields?.fields?.used_services);
+
+  const allUsedServicesIDs = usedServices
+    ?.flat(Infinity)
+    ?.map((s) => s.ID)
+    ?.filter(Boolean);
+
+  const usedServicesObjects = allUsedServicesIDs.map((id) => ({ ID: id }));
+
+  const rawUsedServices = await getMultipleCPTs(usedServicesObjects, endpoints.serviceById);
+
+  const storiesMap = new Map((rawStories || []).map((story) => [story.id, story]));
+  const usedServicesMap = new Map((rawUsedServices || []).map((service) => [service.id, service]));
+
+  const result = caseStudyPageTransform(pageData, rawFaqs, storiesMap, usedServicesMap);
+
   return result;
 }

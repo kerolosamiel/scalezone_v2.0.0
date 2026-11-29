@@ -12,11 +12,15 @@ import StatesSection from '@/components/sections/States/StatesSection';
 
 export async function generateMetadata() {
   const homeData = await getHomePage();
+  const url = process.env.NEXT_PUBLIC_SITE_URL;
 
   if (!homeData?.seo) {
     return {
       title: 'Scalezone',
       description: 'Welcome to Scalezone',
+      alternates: {
+        canonical: url,
+      },
     };
   }
 
@@ -33,6 +37,9 @@ export async function generateMetadata() {
       index: true,
       follow: true,
     },
+    alternates: {
+      canonical: url,
+    },
   };
 }
 
@@ -43,7 +50,7 @@ export default async function Home() {
 
   return (
     <main>
-      <HeroSection hero={homeData.hero} firstHref="/get-started" secondHref="/contact" />
+      <HeroSection hero={homeData.hero} firstHref="/get-started" secondHref="/appointment" />
       <PartnersSection partners={homeData.partners} />
       <ZonesSection zoneData={homeData.zones} />
       <CompaniesSection logos={homeData.companies} />

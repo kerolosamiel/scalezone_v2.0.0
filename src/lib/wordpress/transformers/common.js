@@ -400,3 +400,42 @@ export function relatedBlogTransform(blogItem, imagesMap) {
 
   return blog;
 }
+
+export function storyTransform(storyData, usedServicesMap) {
+  if (!storyData) return null;
+
+  const fields = storyData.acf_all_fields?.fields;
+
+  if (!fields) return null;
+
+  const story = {
+    zoneName: fields.zone_name,
+    stat: fields.state,
+    title: fields.title,
+    description: fields.description,
+    challenge: fields.challenge,
+    solve: fields.solve,
+    duration: fields.duration,
+    usedServices: fields.used_services?.map((s) => ({
+      name: usedServicesMap?.get(s.ID)?.acf_all_fields?.service_v2?.service_name,
+      slug: usedServicesMap?.get(s.ID)?.slug,
+    })),
+  };
+
+  return story;
+}
+
+export function projectTransform(projectData) {
+  if (!projectData) return null;
+
+  const project = {
+    id: projectData.id || 0,
+    slug: projectData.slug || '',
+    date: projectData.publish_date || new Date(),
+    title: projectData.acf_all_fields?.project_title || '',
+    image: imageTransform(projectData.acf_all_fields?.project_image),
+    link: projectData.acf_all_fields?.project_link || '',
+  };
+
+  return project;
+}

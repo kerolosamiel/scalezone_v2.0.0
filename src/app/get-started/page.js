@@ -10,11 +10,15 @@ import { getZonePage } from '@/lib/wordpress/data-fetching/queries';
 
 export async function generateMetadata() {
   const growthData = await getGrowthPage();
+  const url = process.env.NEXT_PUBLIC_SITE_URL;
 
   if (!growthData?.seo) {
     return {
       title: 'Scalezone',
       description: 'Welcome to Scalezone',
+      alternates: {
+        canonical: `${url}/get-started`,
+      },
     };
   }
 
@@ -30,6 +34,9 @@ export async function generateMetadata() {
     robots: {
       index: true,
       follow: true,
+    },
+    alternates: {
+      canonical: `${url}/get-started`,
     },
   };
 }
