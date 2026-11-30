@@ -43,8 +43,6 @@ export default async function page() {
   const data = await getCaseStudies();
 
   if (!data) notFound();
-
-  console.log(data.stories);
   return (
     <main>
       <CompactHero hero={data.hero} className="[&>h1]:max-w-[unset]" />

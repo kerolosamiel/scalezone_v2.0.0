@@ -669,7 +669,5 @@ export async function getCaseStudies() {
     rawFeatured
   );
 
-  console.log(rawFeatured);
-
   return result;
 }
