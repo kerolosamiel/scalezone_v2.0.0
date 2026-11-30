@@ -625,7 +625,7 @@ export function legalPagesTransform(rawdata) {
   return legal;
 }
 
-export function caseStudyPageTransform(rawData, faqs, storiesMap, usedServicesMap) {
+export function caseStudyPageTransform(rawData, faqs, storiesMap, usedServicesMap, featured) {
   if (!rawData) return null;
 
   const base = basePageTransform(rawData);
@@ -641,10 +641,7 @@ export function caseStudyPageTransform(rawData, faqs, storiesMap, usedServicesMa
     stories: {
       title: pageData.stories_section?.title,
       subtitle: pageData.stories_section?.subtitle,
-      featured: storyTransform(
-        storiesMap.get(pageData.stories_section?.featured[0].ID),
-        usedServicesMap
-      ),
+      featured: storyTransform(featured, usedServicesMap),
       stories: pageData.stories_section?.stories?.map((s) =>
         storyTransform(storiesMap.get(s.ID), usedServicesMap)
       ),

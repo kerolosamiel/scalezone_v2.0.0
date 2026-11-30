@@ -626,8 +626,7 @@ export async function getCaseStudies() {
 
   const questions = pageData.acf_all_fields?.case_section?.faqs_section?.questions || [];
   const stories = pageData.acf_all_fields?.case_section?.stories_section?.stories;
-
-  stories.push(pageData.acf_all_fields?.case_section?.stories_section?.featured[0]);
+  const featured = pageData.acf_all_fields?.case_section?.stories_section?.featured[0];
 
   const allStoriesIds = stories
     .map((s) => s.ID)
@@ -642,9 +641,10 @@ export async function getCaseStudies() {
   const faqsObjects = allFaqsIds.map((id) => ({ ID: id }));
   const storiesObjects = allStoriesIds.map((id) => ({ ID: id }));
 
-  const [rawFaqs, rawStories] = await Promise.all([
+  const [rawFaqs, rawStories, rawFeatured] = await Promise.all([
     getMultipleCPTs(faqsObjects, endpoints.faqById),
     getMultipleCPTs(storiesObjects, endpoints.caseStudyById),
+    getCPTById(featured?.ID, endpoints.caseStudyById(featured?.ID)),
   ]);
 
   const usedServices = rawStories?.map((s) => s.acf_all_fields?.fields?.used_services);
@@ -661,7 +661,15 @@ export async function getCaseStudies() {
   const storiesMap = new Map((rawStories || []).map((story) => [story.id, story]));
   const usedServicesMap = new Map((rawUsedServices || []).map((service) => [service.id, service]));
 
-  const result = caseStudyPageTransform(pageData, rawFaqs, storiesMap, usedServicesMap);
+  const result = caseStudyPageTransform(
+    pageData,
+    rawFaqs,
+    storiesMap,
+    usedServicesMap,
+    rawFeatured
+  );
+
+  console.log(rawFeatured);
 
   return result;
 }

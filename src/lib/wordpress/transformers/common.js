@@ -412,6 +412,7 @@ export function storyTransform(storyData, usedServicesMap) {
     zoneName: fields.zone_name,
     stat: fields.state,
     title: fields.title,
+    headerDescription: fields.header_description,
     description: fields.description,
     challenge: fields.challenge,
     solve: fields.solve,
