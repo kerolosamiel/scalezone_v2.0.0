@@ -39,13 +39,17 @@ export default function TaskLoading({
         setOpen(true);
       }
 
-      if (status === 'success' && errorMessage != '') setAiStatus('error');
-
-      if (servicesStatus === 'success' && errorMessage != '') setServicesStatus('error');
+      if (errorMessage !== '') {
+        if (status === 'success') setAiStatus('error');
+        if (servicesStatus === 'success') setServicesStatus('error');
+      } else {
+        setAiStatus(status);
+        setServicesStatus(servicesStatus);
+      }
     });
 
     return () => cancelAnimationFrame(frameId);
-  }, [status]);
+  }, [status, servicesStatus, errorMessage]);
 
   const isQuestionsStage = stage === 'questions';
 
