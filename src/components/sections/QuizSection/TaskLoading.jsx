@@ -34,13 +34,17 @@ export default function TaskLoading({
   const [sStatus, setServicesStatus] = useState(servicesStatus);
 
   useEffect(() => {
-    if (status === 'running' || status === 'error') {
-      setOpen(true);
-    }
+    const frameId = requestAnimationFrame(() => {
+      if (status === 'running' || status === 'error') {
+        setOpen(true);
+      }
 
-    if (status === 'success' && errorMessage != '') setAiStatus('error');
+      if (status === 'success' && errorMessage != '') setAiStatus('error');
 
-    if (servicesStatus === 'success' && errorMessage != '') setServicesStatus('error');
+      if (servicesStatus === 'success' && errorMessage != '') setServicesStatus('error');
+    });
+
+    return () => cancelAnimationFrame(frameId);
   }, [status]);
 
   const isQuestionsStage = stage === 'questions';
@@ -82,8 +86,6 @@ export default function TaskLoading({
           status: aiStatus,
         },
       ];
-
-  console.log(aiStatus);
 
   return (
     <div className="flex flex-col items-center justify-center gap-16 min-h-400 w-full px-16 py-24">

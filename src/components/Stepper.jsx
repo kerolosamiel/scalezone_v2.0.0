@@ -217,7 +217,9 @@ export default function Stepper({
   const heightRef = useRef(0);
   const labelWidths = useRef([]);
   const tightRef = useRef(false);
-  tightRef.current = tight;
+  useEffect(() => {
+    tightRef.current = tight;
+  }, [tight]);
   const placedRef = useRef(false);
 
   const go = (target) => {
