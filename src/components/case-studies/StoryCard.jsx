@@ -7,9 +7,10 @@ import { Dialog } from '../ui/dialog';
 import StoryModal from '../modals/StoryModal';
 
 export default function StoryCard({ story }) {
+  const [open, setOpen] = useState(false);
+
   if (!story) return null;
 
-  const [open, setOpen] = useState(false);
   const { zoneName, stat, duration, title, description } = story;
 
   return (

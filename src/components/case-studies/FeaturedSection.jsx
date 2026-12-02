@@ -3,15 +3,14 @@ import Link from 'next/link';
 import Chip from '../ui/chip';
 import { Separator } from '../ui/separator';
 import { Button } from '../ui/button';
-import { get } from 'react-hook-form';
 import { Dialog } from '../ui/dialog';
 import StoryModal from '../modals/StoryModal';
 import { useState } from 'react';
 
 export default function FeaturedSection({ story }) {
-  if (!story) return null;
-
   const [open, setOpen] = useState(false);
+
+  if (!story) return null;
 
   const durationFrom = story.duration?.from ? new Date(story.duration.from) : null;
   const durationTo = story.duration?.to ? new Date(story.duration.to) : null;
