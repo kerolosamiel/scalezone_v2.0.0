@@ -69,6 +69,7 @@ export default function GrowthHero({ zones }) {
             selectedZone={selectedZone}
             setSelectedZone={setSelectedZone}
             setReqMessage={setReqMessage}
+            reqMessage={reqMessage}
           />
         ) : (
           <EmptyState
