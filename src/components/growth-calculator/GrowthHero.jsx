@@ -23,15 +23,19 @@ export default function GrowthHero({ zones }) {
   const hasValidZones = Array.isArray(zones) && zones.length > 0;
 
   useEffect(() => {
-    try {
-      const savedResult = localStorage.getItem('result');
-      const savedZone = localStorage.getItem('zone');
+    const frameId = requestAnimationFrame(() => {
+      try {
+        const savedResult = localStorage.getItem('result');
+        const savedZone = localStorage.getItem('zone');
 
-      if (savedResult) setLocalResult(JSON.parse(savedResult));
-      if (savedZone) setLocalZone(JSON.parse(savedZone));
-    } catch (error) {
-      console.error('Failed to parse localStorage data:', error);
-    }
+        if (savedResult) setLocalResult(JSON.parse(savedResult));
+        if (savedZone) setLocalZone(JSON.parse(savedZone));
+      } catch (error) {
+        console.error('Failed to parse localStorage data:', error);
+      }
+    });
+
+    return () => cancelAnimationFrame(frameId);
   }, []);
 
   const hero = {
@@ -69,6 +73,7 @@ export default function GrowthHero({ zones }) {
             selectedZone={selectedZone}
             setSelectedZone={setSelectedZone}
             setReqMessage={setReqMessage}
+            reqMessage={reqMessage}
           />
         ) : (
           <EmptyState

@@ -6,7 +6,7 @@ export default function BaseSkeleton({ children, className }) {
     <section>
       <div
         className={cn(
-          'py-64 px-80 max-w-1680 mx-auto max-xl:px-48 max-lg:px-32 max-md:px-16',
+          'py-64 px-80 max-w-1680 mx-auto max-xl:px-48 max-lg:px-32 max-md:px-16 animate-pulse',
           className
         )}
       >

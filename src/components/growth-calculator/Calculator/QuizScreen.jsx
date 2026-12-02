@@ -18,6 +18,7 @@ import {
   createData,
   formatSlugToTitle,
 } from '@/lib/growthCalculator/growth-calculator';
+import TaskLoading from '@/components/sections/QuizSection/TaskLoading';
 
 const formSchema = z.object({
   firstAnswer: z.string(),
@@ -35,9 +36,13 @@ export default function QuizScreen({
   selectedZone,
   setSelectedZone,
   setReqMessage,
+  reqMessage,
 }) {
   const [isLoading, setIsLoading] = useState(false);
+  const [servicesLoading, setServicesLoading] = useState(false);
+  const [loadingStage, setLoadingStage] = useState(null);
   const [questions, setQuestions] = useState([]);
+  const [showLoading, setShowLoading] = useState(false);
 
   const {
     register,
@@ -56,8 +61,7 @@ export default function QuizScreen({
 
   const onSubmit = async (data) => {
     try {
-      setIsLoading(true);
-
+      startLoading();
       const answers = [data.firstAnswer, data.secondAnswer, data.thirdAnswer];
       const dataSender = await createData('recommend_service', zones, selectedZone);
 
@@ -67,41 +71,42 @@ export default function QuizScreen({
       const response = await growthcalc(dataSender);
 
       if (!response.ok || response.body.length === 0) {
-        setIsOk(false);
-        setReqMessage(
-          response.body.message === 'Error in workflow'
-            ? 'Failed to analyze your answers, try again later'
-            : response.body.message
-        );
+        failedRes(response, 'Failed to analyze your answers, try again later');
         return;
       }
 
       setResult(response.body[0]);
       addToLocalStorage(zones[selectedZone], response.body[0]);
     } catch {
-      setIsOk(false);
+      setIsLoading(false);
       setReqMessage('Failed to analyze your answers, try again');
+
+      setTimeout(() => {
+        setIsOk(false);
+      }, 1000);
     } finally {
       setIsLoading(false);
+
+      setTimeout(() => {
+        setShowLoading(false);
+      }, 1000);
     }
   };
 
   const handleSteps = async (step) => {
     try {
       if (step === 2 && selectedZone != -1) {
-        setIsLoading(true);
+        setLoadingStage('questions');
+        startLoading();
+        setServicesLoading(true);
 
         const data = await createData('generate_questions', zones, selectedZone);
+        setServicesLoading(false);
 
         const response = await growthcalc(data);
 
         if (!response.ok || response.body.length === 0) {
-          setIsOk(false);
-          setReqMessage(
-            response.body.message === 'Error in workflow'
-              ? 'Failed to generate the questions, try again later'
-              : response.body.message
-          );
+          failedRes(response, 'Failed to generate the questions, try again later');
           return;
         }
 
@@ -111,11 +116,35 @@ export default function QuizScreen({
         setReqMessage('The calculator could not be processed because required fields are missing.');
       }
     } catch {
-      setIsOk(false);
+      setIsLoading(false);
       setReqMessage('Failed to generate the questions, try again');
+
+      setTimeout(() => {
+        setIsOk(false);
+      }, 1000);
     } finally {
       setIsLoading(false);
+      setLoadingStage(null);
+
+      setTimeout(() => {
+        setShowLoading(false);
+      }, 1000);
     }
+  };
+
+  const startLoading = () => {
+    setIsLoading(true);
+    setShowLoading(true);
+  };
+
+  const failedRes = (response, message) => {
+    setIsLoading(false);
+    setReqMessage(response.body.message === 'Error in workflow' ? message : response.body.message);
+
+    setTimeout(() => {
+      setIsOk(false);
+    }, 1000);
+    return;
   };
 
   return (
@@ -131,9 +160,9 @@ export default function QuizScreen({
         onFinalStepCompleted={() => handleSubmit(onSubmit)()}
         initialStep={1}
         onStepChange={(step) => handleSteps(step)}
-        showFooter={!isLoading}
+        showFooter={!showLoading}
         nextButtonText="Continue"
-        className={`bg-transparent! py-32 px-32 h-full! [&>div:nth-child(2)]:h-full [&>div:nth-child(2)]:mt-12 [&>div:nth-child(2)]:justify-between w-full max-w-690! ${started && !isLoading ? 'relative visible opacity-100' : 'absolute! invisible opacity-0'} max-sm:px-24  max-[440px]:px-16! max-[350px]:px-12!`}
+        className={`bg-transparent! py-32 px-32 h-full! [&>div:nth-child(2)]:h-full [&>div:nth-child(2)]:mt-12 [&>div:nth-child(2)]:justify-between w-full max-w-690! ${started && !showLoading ? 'relative visible opacity-100' : 'absolute! invisible opacity-0'} max-sm:px-24  max-[440px]:px-16! max-[350px]:px-12!`}
         contentClassName="justify-center"
       >
         <StepScreen question="Choose the zone">
@@ -183,15 +212,14 @@ export default function QuizScreen({
         </StepScreen>
       </Stepper>
 
-      {isLoading && (
-        <div className="flex flex-col items-center justify-center gap-16 mt-32 min-h-400 px-16 py-16">
-          <Spinner className="size-30" />
-          <p className="text-[1.8rem] text-muted-foreground">
-            {!isSubmitting
-              ? 'Generating the questions, Please wait'
-              : 'Analyze your answers, Please wait'}
-          </p>
-        </div>
+      {showLoading && (
+        <TaskLoading
+          stage={loadingStage || (isSubmitting ? 'result' : 'questions')}
+          status={isLoading ? 'running' : 'success'}
+          servicesStatus={servicesLoading ? 'running' : 'success'}
+          zoneName={formatSlugToTitle(zones?.[selectedZone]?.slug)}
+          errorMessage={reqMessage}
+        />
       )}
     </form>
   );
