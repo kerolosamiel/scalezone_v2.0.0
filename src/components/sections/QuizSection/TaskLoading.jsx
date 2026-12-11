@@ -48,7 +48,7 @@ export default function TaskLoading({
     });
 
     return () => cancelAnimationFrame(frameId);
-  }, [status]);
+  }, [status, servicesStatus, errorMessage]);
 
   const isQuestionsStage = stage === 'questions';
 
