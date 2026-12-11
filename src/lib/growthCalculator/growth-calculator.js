@@ -9,24 +9,29 @@ export const formatSlugToTitle = (slug) => {
     .join(' ');
 };
 
-export const createData = async (step, zones, selectedZone) => {
+export const createData = (step, zones, selectedZone) => {
   const data = {
     step: step,
     zone: formatSlugToTitle(zones[selectedZone].slug),
     services: [],
   };
 
-  const services = await Promise.all(
-    zones[selectedZone].services?.items?.map((s) => getServicePage(s.slug))
-  );
+  // const services = await Promise.all(
+  //   zones[selectedZone].services?.items?.map((s) => getServicePage(s.slug))
+  // );
+
+  const services = zones[selectedZone].services?.items;
 
   services.forEach((s) =>
     data.services.push({
-      service_name: formatSlugToTitle(s.slug),
+      service_name: s.serviceName,
       slug: s.slug,
-      description: s.hero.description,
+      description: s.serviceDescription,
     })
   );
+
+  console.log(services);
+  console.log(data);
 
   return data;
 };
