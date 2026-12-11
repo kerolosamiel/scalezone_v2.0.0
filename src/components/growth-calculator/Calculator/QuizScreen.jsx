@@ -63,10 +63,13 @@ export default function QuizScreen({
     try {
       startLoading();
       const answers = [data.firstAnswer, data.secondAnswer, data.thirdAnswer];
-      const dataSender = await createData('recommend_service', zones, selectedZone);
+      const dataSender = createData('recommend_service', zones, selectedZone);
 
       dataSender.qa = [];
       questions.forEach((q, i) => dataSender.qa.push({ question: q.question, answer: answers[i] }));
+
+      await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate a delay for loading
+      setServicesLoading(false);
 
       const response = await growthcalc(dataSender);
 
@@ -98,9 +101,10 @@ export default function QuizScreen({
       if (step === 2 && selectedZone != -1) {
         setLoadingStage('questions');
         startLoading();
-        setServicesLoading(true);
 
-        const data = await createData('generate_questions', zones, selectedZone);
+        const data = createData('generate_questions', zones, selectedZone);
+
+        await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate a delay for loading
         setServicesLoading(false);
 
         const response = await growthcalc(data);
@@ -126,14 +130,14 @@ export default function QuizScreen({
       setIsLoading(false);
       setLoadingStage(null);
 
-      setTimeout(() => {
-        setShowLoading(false);
-      }, 1000);
+      await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate a delay for loading
+      setShowLoading(false);
     }
   };
 
   const startLoading = () => {
     setIsLoading(true);
+    setServicesLoading(true);
     setShowLoading(true);
   };
 

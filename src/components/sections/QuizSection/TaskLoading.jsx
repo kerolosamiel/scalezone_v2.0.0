@@ -30,8 +30,11 @@ export default function TaskLoading({
   errorMessage = '',
 }) {
   const [open, setOpen] = useState(true);
-  const [aiStatus, setAiStatus] = useState(status);
-  const [sStatus, setServicesStatus] = useState(servicesStatus);
+  // const [aiStatus, setAiStatus] = useState(status);
+  // const [sStatus, setServicesStatus] = useState(servicesStatus);
+
+  const aiStatus = errorMessage && status === 'success' ? 'error' : status;
+  const sStatus = errorMessage && servicesStatus === 'success' ? 'error' : servicesStatus;
 
   useEffect(() => {
     const frameId = requestAnimationFrame(() => {
@@ -39,9 +42,9 @@ export default function TaskLoading({
         setOpen(true);
       }
 
-      if (status === 'success' && errorMessage != '') setAiStatus('error');
+      // if (status === 'success' && errorMessage != '') setAiStatus('error');
 
-      if (servicesStatus === 'success' && errorMessage != '') setServicesStatus('error');
+      // if (servicesStatus === 'success' && errorMessage != '') setServicesStatus('error');
     });
 
     return () => cancelAnimationFrame(frameId);
@@ -78,7 +81,7 @@ export default function TaskLoading({
         {
           id: 'collect',
           label: 'Structuring your answers and service catalog',
-          status: 'success',
+          status: sStatus,
         },
         {
           id: 'analyze',
